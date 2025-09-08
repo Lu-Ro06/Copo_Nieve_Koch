@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copo de Nieve de Koch</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #002244;
+            color: #E0E0E0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #003366;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+        p {
+            color: #B0C4DE;
+            line-height: 1.5;
+        }
+        .image-container {
+            background-color: #004488;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+            border: 2px solid #0055AA;
+        }
+        #snowflake-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        #snowflake-image.loaded {
+            opacity: 1;
+        }
+        #loading {
+            color: #B0C4DE;
+        }
+        .message {
+            margin-top: 1rem;
+            color: #FF5555;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Copo de Nieve de Koch</h1>
+        <p>Mita del Copo de Nieve de Koch</p>
+        
+        <div class="image-container">
+            <span id="loading">Generando...</span>
+            <img id="snowflake-image" src="" alt="Copo de Nieve de Koch">
+        </div>
+
+        <div id="error-message" class="message" style="display:none;"></div>
+    </div>
+
+    <script>
+        const snowflakeImage = document.getElementById('snowflake-image');
+        const loadingSpan = document.getElementById('loading');
+        const errorMessageDiv = document.getElementById('error-message');
+
+        const generateSnowflake = async () => {
+            // Valores predefinidos para generar la mitad del copo de nieve
+            const order = 4;
+            const type = 'half';
+            
+            // Oculta la imagen anterior y el mensaje de error, muestra el mensaje de carga
+            snowflakeImage.classList.remove('loaded');
+            errorMessageDiv.style.display = 'none';
+            loadingSpan.style.display = 'block';
+
+            try {
+                const response = await fetch(`/snowflake?order=${order}&type=${type}`);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Error desconocido del servidor.');
+                }
+                
+                const blob = await response.blob();
+                const imageUrl = URL.createObjectURL(blob);
+                
+                // Muestra la imagen cuando se ha cargado
+                snowflakeImage.onload = () => {
+                    loadingSpan.style.display = 'none';
+                    snowflakeImage.classList.add('loaded');
+                };
+                snowflakeImage.src = imageUrl;
+
+            } catch (error) {
+                loadingSpan.style.display = 'none';
+                errorMessageDiv.textContent = `Error al generar el fractal: ${error.message}`;
+                errorMessageDiv.style.display = 'block';
+            }
+        };
+        
+        // Generar un fractal por defecto al cargar la página
+        window.addEventListener('load', () => {
+            generateSnowflake();
+        });
+    </script>
+</body>
+</html>
